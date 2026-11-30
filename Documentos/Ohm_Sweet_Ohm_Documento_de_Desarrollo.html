@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ohm Sweet Ohm · Documento de desarrollo</title>
+<style>
+  @page { size: Letter; margin: 18mm 18mm 20mm 18mm; }
+  :root { --azul:#12263A; --cian:#1B9AAA; --amarillo:#F5B700; --gris:#5B6670; --claro:#F3F5F7; --linea:#D9DEE3; --verde:#2E8B57; --rojo:#C8463D; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1E252B; font-size: 10.3pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { color: var(--azul); line-height: 1.2; }
+  h2 { font-size: 16.5pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2.5pt solid var(--cian); break-after: avoid; }
+  h2 .num { color: var(--cian); margin-right: 3mm; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  strong { color: var(--azul); }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: var(--claro); padding: 0 1mm; border-radius: .8mm; color: #0F4C5C; }
+  section { margin-bottom: 8mm; }
+  .salto { break-before: page; }
+  .evitar { break-inside: avoid; }
+
+  .portada { height: 236mm; display: flex; flex-direction: column; justify-content: space-between; border-radius: 3mm;
+             background: var(--azul); color: #fff; padding: 24mm 18mm 16mm; position: relative; overflow: hidden; }
+  .portada .engrane { position: absolute; right: -18mm; top: 34mm; width: 130mm; height: 130mm; opacity: .07; }
+  .portada .etiqueta { display: inline-block; background: var(--cian); color: #fff; font-weight: 700; font-size: 9pt; letter-spacing: 1.5pt;
+                       padding: 1.5mm 4mm; border-radius: 1mm; text-transform: uppercase; }
+  .portada h1 { color: #fff; font-size: 44pt; margin: 8mm 0 2mm; }
+  .portada h1 span { color: var(--amarillo); }
+  .portada .sub { font-size: 15pt; color: #CFE3EE; max-width: 140mm; margin: 0; }
+  .portada .lema { font-size: 11.5pt; color: #fff; border-left: 3pt solid var(--cian); padding-left: 4mm; margin-top: 12mm; max-width: 135mm; }
+  .portada .datos { display: flex; gap: 9mm; font-size: 9.5pt; color: #CFE3EE; border-top: 1pt solid rgba(255,255,255,.25); padding-top: 5mm; }
+  .portada .datos b { display: block; color: #fff; font-size: 10.5pt; }
+
+  .resumen { background: var(--claro); border-left: 4pt solid var(--cian); padding: 4mm 5mm; border-radius: 1.5mm; font-size: 11pt; }
+  .tarjetas { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 3mm 0; }
+  .tarjetas.tres { grid-template-columns: 1fr 1fr 1fr; }
+  .tarjeta { border: 1pt solid var(--linea); border-top: 3pt solid var(--cian); border-radius: 1.5mm; padding: 3mm 4mm; break-inside: avoid; }
+  .tarjeta h4 { margin: 0 0 1.5mm; color: var(--azul); font-size: 10.3pt; }
+  .tarjeta p, .tarjeta li { margin: 0; font-size: 9.6pt; color: #39424A; }
+  .tarjeta.amarilla { border-top-color: var(--amarillo); }
+  .tarjeta.verde { border-top-color: var(--verde); }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.3pt; }
+  th { background: var(--azul); color: #fff; text-align: left; padding: 2mm 3mm; font-weight: 600; }
+  td { padding: 1.8mm 3mm; border-bottom: 1pt solid var(--linea); vertical-align: top; }
+  tr { break-inside: avoid; }
+  tr:nth-child(even) td { background: #FAFBFC; }
+  td.c { text-align: center; }
+  .tecla { display: inline-block; min-width: 6mm; text-align: center; border: 1pt solid #9AA5AF; border-bottom-width: 2pt;
+           border-radius: 1mm; padding: 0 1.5mm; font-size: 8.8pt; font-weight: 600; background: #fff; }
+  .estado { display: inline-block; font-size: 8pt; font-weight: 700; padding: .3mm 2mm; border-radius: 3mm; color: #fff; white-space: nowrap; }
+  .ok { background: var(--verde); } .pend { background: #C98A00; } .no { background: var(--gris); }
+
+  .linea-tiempo { list-style: none; padding: 0; margin: 2mm 0 4mm; border-left: 2pt solid var(--cian); }
+  .linea-tiempo li { position: relative; padding: 0 0 3.5mm 6mm; break-inside: avoid; }
+  .linea-tiempo li::before { content: ""; position: absolute; left: -2.2mm; top: 1.3mm; width: 3.6mm; height: 3.6mm; border-radius: 50%;
+                             background: #fff; border: 2pt solid var(--cian); }
+  .linea-tiempo b { color: var(--azul); }
+  .linea-tiempo span { display: block; font-size: 9.4pt; color: #39424A; }
+
+  .arbol { font-family: Consolas, monospace; font-size: 8.8pt; background: #0F1E2C; color: #DDE8F0; padding: 4mm 5mm; border-radius: 2mm;
+           white-space: pre; line-height: 1.45; break-inside: avoid; }
+  .arbol .c1 { color: #F5B700; } .arbol .c2 { color: #7FD1DB; } .arbol .c3 { color: #8FA3B3; }
+
+  .pasos { counter-reset: p; list-style: none; padding: 0; }
+  .pasos li { counter-increment: p; position: relative; padding: 1.5mm 0 1.5mm 10mm; border-bottom: 1pt dashed var(--linea); margin: 0; break-inside: avoid; }
+  .pasos li::before { content: counter(p); position: absolute; left: 0; top: 1.5mm; width: 6.5mm; height: 6.5mm; border-radius: 50%;
+                      background: var(--cian); color: #fff; font-size: 8.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+  .problema { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1pt solid var(--linea); border-radius: 1.5mm; margin-bottom: 2.5mm; break-inside: avoid; overflow: hidden; }
+  .problema div { padding: 2.5mm 3.5mm; font-size: 9.4pt; }
+  .problema .p { background: #FCEDEC; border-right: 1pt solid var(--linea); }
+  .problema .s { background: #EAF6EF; }
+  .problema b { display: block; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .6pt; margin-bottom: .8mm; }
+  .problema .p b { color: var(--rojo); } .problema .s b { color: var(--verde); }
+
+  .aviso { background: #FFF7DB; border: 1pt solid #F0D58A; border-radius: 1.5mm; padding: 3mm 4mm; font-size: 9.5pt; margin: 3mm 0; }
+  .indice { columns: 2; column-gap: 10mm; font-size: 10.3pt; padding-left: 0; list-style: none; }
+  .indice li { border-bottom: 1pt dotted var(--linea); padding: 1mm 0; break-inside: avoid; }
+  .indice b { color: var(--cian); display: inline-block; width: 8mm; }
+  .pie { font-size: 8.5pt; color: var(--gris); text-align: center; margin-top: 10mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<div class="portada">
+  <svg class="engrane" viewBox="0 0 100 100"><path fill="#7FD1DB" d="M43 2h14l2 12 8 3 10-7 10 10-7 10 3 8 12 2v14l-12 2-3 8 7 10-10 10-10-7-8 3-2 12H43l-2-12-8-3-10 7-10-10 7-10-3-8-12-2V43l12-2 3-8-7-10 10-10 10 7 8-3zM50 32a18 18 0 100 36 18 18 0 000-36z"/></svg>
+  <div>
+    <div class="etiqueta">Documento de desarrollo · Prototipo</div>
+    <h1>Ohm Sweet <span>Ohm</span></h1>
+    <p class="sub">Cómo se construyó el prototipo: escena, interacción, controles, misión, proceso de desarrollo y próximos pasos.</p>
+    <p class="lema">Este documento describe lo que hoy existe en el proyecto de Unity y cómo se llegó ahí, para que cualquier persona del equipo pueda continuar el desarrollo.</p>
+  </div>
+  <div class="datos">
+    <div><b>Motor</b>Unity 6.5 (6000.5.8f1) · URP</div>
+    <div><b>Escena principal</b>SampleScene</div>
+    <div><b>Proyecto</b>C:\Unity\Electricista</div>
+    <div><b>Versión</b>Prototipo 0.2</div>
+  </div>
+</div>
+
+<!-- ============ ÍNDICE ============ -->
+<section class="salto">
+  <h2>Contenido</h2>
+  <ul class="indice">
+    <li><b>1</b>Resumen del estado actual</li>
+    <li><b>2</b>Herramientas y tecnología</li>
+    <li><b>3</b>Construcción del ambiente</li>
+    
+    <li><b>4</b>Proceso de desarrollo</li>
+    <li><b>5</b>Contenido de la escena</li>
+    <li><b>6</b>Cómo se interactúa con el juego</li>
+    <li><b>7</b>Controles</li>
+    <li><b>8</b>Misión: cambiar el foco</li>
+    <li><b>9</b>Scripts del proyecto</li>
+    <li><b>10</b>Herramienta del editor: menú Electricista</li>
+    <li><b>11</b>Limitaciones conocidas</li>
+    <li><b>12</b>Qué hacer a continuación</li>
+    <li><b>13</b>Mejoras para la siguiente actualización</li>
+  </ul>
+</section>
+
+<!-- ============ 1 ============ -->
+<section>
+  <h2><span class="num">1</span>Resumen del estado actual</h2>
+  <div class="resumen">
+    El prototipo ya permite <strong>recorrer una ciudad en primera persona</strong> con el electricista, <strong>manejar la camioneta</strong> para moverse más rápido, ver a un <strong>vecino que camina solo y animado</strong> por las aceras, encontrar el <strong>indicador flotante</strong> sobre una casa, <strong>entrar a una casa con interior</strong> y completar la primera misión: <strong>cambiar un foco</strong> usando la escalera, con animación de enroscado y luz que se enciende al terminar.
+  </div>
+  <div class="tarjetas tres" style="margin-top:4mm">
+    <div class="tarjeta verde"><h4>Funciona</h4><p>Movimiento en primera persona, camioneta, NPC autónomo con animación, NavMesh, indicador, misión del foco.</p></div>
+    <div class="tarjeta amarilla"><h4>En ajuste</h4><p>Puerta de la casa (colocación manual), altura del socket, volúmenes de calle del NavMesh.</p></div>
+    <div class="tarjeta"><h4>Escrito, sin conectar</h4><p>Niveles, vidas, economía, examen y procedimiento de seguridad: el código existe pero aún no se usa en la escena.</p></div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="evitar">
+  <h2><span class="num">2</span>Herramientas y tecnología</h2>
+  <table>
+    <tr><th style="width:26%">Herramienta</th><th>Uso en el proyecto</th></tr>
+    <tr><td><strong>Unity 6.5 + URP</strong></td><td>Motor del juego y render (Universal Render Pipeline).</td></tr>
+    <tr><td><strong>Input System</strong></td><td>Lectura de teclado, mouse y control con las acciones de <code>InputSystem_Actions</code> (Move, Look, Jump, Sprint, Crouch, Interact).</td></tr>
+    <tr><td><strong>AI Navigation</strong></td><td>NavMesh de la ciudad para que los NPC caminen solos (NavMeshSurface, NavMeshAgent, NavMeshModifier, NavMeshObstacle).</td></tr>
+    <tr><td><strong>Meshy AI</strong></td><td>Generación de todos los modelos 3D (imagen a 3D), remesh de personajes y rigging con animaciones estilo Mixamo.</td></tr>
+    <tr><td><strong>C#</strong></td><td>Scripts de juego y herramientas del editor. Nombres, comentarios y textos en español.</td></tr>
+    <tr><td><strong>Unity Version Control</strong></td><td>Respaldo e historial del proyecto.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 3 ============ -->
+<section>
+  <h2><span class="num">3</span>Construcción del ambiente</h2>
+  <p>El ambiente se armó por etapas, generando cada modelo con Meshy y acomodándolo en la escena de Unity.</p>
+  <ul class="linea-tiempo">
+    <li><b>1. Ciudad base.</b><span>Se generó un terreno de ciudad (calles, cuadras, árboles y cruces peatonales en una sola malla) y se colocaron encima los edificios: casas de madera, de piedra, vieja, abandonada y en construcción; escuela, iglesia, dos tiendas de conveniencia, cibercafé, cancha y juegos infantiles. Con el terreno, los personajes y la camioneta suman 19 modelos en <code>SampleScene</code>.</span></li>
+    <li><b>2. Personajes y vehículo.</b><span>Se generaron el electricista, un estudiante y la camioneta de trabajo. Los personajes se optimizaron con remesh de Meshy para bajar polígonos.</span></li>
+    <li><b>3. Esqueleto y animaciones.</b><span>Los primeros modelos de personajes no tenían esqueleto. Se descargó de Meshy una versión con rig humanoide (23 huesos tipo Mixamo) y animaciones de caminar y correr.</span></li>
+    <li><b>4. Reorganización del proyecto.</b><span>El proyecto se copió de OneDrive a <code>C:\Unity\Electricista</code> y se acortaron los nombres de carpetas (<code>Models/CasaMadera</code>, <code>Models/NPC_Estudiante/Rig</code>…) conservando las referencias de Unity.</span></li>
+    <li><b>5. Escala real.</b><span>La ciudad estaba en miniatura (una persona medía unas 0.05 unidades). Se agrupó en el objeto <code>Ciudad</code> y se escaló ×14.17 para que una persona mida 1.7 m, sin cambiar la distribución.</span></li>
+    <li><b>6. Navegación.</b><span>Se horneó el NavMesh de la ciudad y se crearon las áreas <code>Calle</code> (prohibida para peatones) y <code>Cruce</code> (permitida con costo alto).</span></li>
+    <li><b>7. Indicador de trabajo.</b><span>Se agregó un marcador de mapa de Meshy sobre una casa de madera, organizado en <code>Indicadores / Indicador_CasaMadera_1</code>.</span></li>
+    <li><b>8. Casa con interior y objetos de misión.</b><span>Se generaron una casa de piedra con interior, su techo, un socket colgante, un foco tipo Edison y una escalera de tijera. Con ellos se armó la misión del foco.</span></li>
+  </ul>
+</section>
+
+<!-- ============ 5 ============ -->
+<section>
+  <h2><span class="num">4</span>Proceso de desarrollo</h2>
+  <p>El desarrollo avanzó en ciclos cortos: revisar la escena y los modelos, escribir o ajustar los scripts, verificar que compilaran contra las librerías de Unity 6.5 y probar en el editor.</p>
+  <h3>Etapas</h3>
+  <ol class="pasos">
+    <li><strong>Sistemas base de juego.</strong> Antes de este prototipo ya existían scripts de niveles, requisitos, vidas con regeneración, monedas y watts, examen con tiempo y la máquina de estados del procedimiento de seguridad.</li>
+    <li><strong>Movimiento en primera persona.</strong> Lectura de entrada, caminar, correr, agacharse y saltar, cámara con mouse y sistema de interacción con E.</li>
+    <li><strong>NPC autónomos.</strong> <code>NPCAmbiente</code> con estados Paseo y Espera sobre el NavMesh; el electricista queda siempre bajo control del jugador.</li>
+    <li><strong>Animación.</strong> Importador automático para los modelos con rig y puente que envía la velocidad al Animator.</li>
+    <li><strong>Camioneta.</strong> Subir y bajar con E, manejo arcade, cámara fija detrás y mayor velocidad.</li>
+    <li><strong>Indicador y misión.</strong> Indicador flotante sobre la casa y misión del foco con escalera, enroscado y luz.</li>
+    <li><strong>Entrada a la casa.</strong> Puerta por cercanía con fundido a negro para entrar y salir.</li>
+    <li><strong>Herramienta del editor.</strong> Todo se configura desde el menú <strong>Electricista → Ciudad</strong>, sin tener que armar componentes a mano.</li>
+  </ol>
+  <h3>Principios que se siguieron</h3>
+  <ul>
+    <li>No mover, escalar ni renombrar los modelos del diseño; solo envolverlos o agregar componentes.</li>
+    <li>Reutilizar los scripts que ya existían antes de crear uno nuevo y no duplicar lógica.</li>
+    <li>Campos configurables con <code>[Header]</code> y <code>[Tooltip]</code> para ajustarlos desde el Inspector.</li>
+    <li>Valores en metros reales con un factor de escala, para que funcionen aunque cambie el tamaño de la ciudad.</li>
+  </ul>
+</section>
+
+<!-- ============ 6 ============ -->
+<section>
+  <h2><span class="num">5</span>Contenido de la escena</h2>
+  <p>Jerarquía principal de <code>SampleScene</code>:</p>
+<div class="arbol"><span class="c1">SampleScene</span>
+├─ Directional Light                 <span class="c3">luz del sol</span>
+├─ <span class="c1">Ciudad</span>                            <span class="c3">grupo escalado ×14.17</span>
+│  ├─ Camera                         <span class="c3">vista cenital original (desactivada)</span>
+│  ├─ Terreno de la ciudad           <span class="c3">MeshCollider · calles, aceras y árboles</span>
+│  ├─ 15 edificios                   <span class="c3">casas, escuela, iglesia, tiendas, cibercafé, cancha, juegos</span>
+│  ├─ <span class="c2">NPC_Electricista</span>               <span class="c3">jugador · primera persona</span>
+│  │  ├─ CameraRoot / CamaraElectricista
+│  │  └─ modelo con rig (Animator)
+│  ├─ <span class="c2">NPC_Estudiante</span>                 <span class="c3">NavMeshAgent + NPCAmbiente</span>
+│  │  └─ modelo con rig (Animator)
+│  └─ <span class="c2">Vehiculo_Camioneta</span>             <span class="c3">VehicleController + ConducirCamioneta</span>
+│     ├─ modelo de la camioneta
+│     └─ CamaraCamioneta             <span class="c3">activa solo al manejar</span>
+├─ Casa de piedra (interior + techo) <span class="c3">MeshCollider en el interior</span>
+├─ Socket colgante                   <span class="c3">InteraccionMision: Socket</span>
+├─ <span class="c1">Mision_Foco</span>                       <span class="c3">MisionFoco</span>
+│  ├─ FocoNuevo                      <span class="c3">detrás de la camioneta</span>
+│  ├─ Escalera                       <span class="c3">detrás de la camioneta</span>
+│  ├─ PuntoEscalera                  <span class="c3">piso bajo el socket</span>
+│  └─ FocoInstalado / LuzFoco        <span class="c3">aparece al enroscar</span>
+├─ <span class="c1">Indicadores</span> / Indicador_CasaMadera_1  <span class="c3">IndicadorMision</span>
+├─ NavMesh_Ciudad                    <span class="c3">NavMeshSurface horneado</span>
+├─ ZonasNavegacion                   <span class="c3">volúmenes de calle y cruce</span>
+└─ Puerta_CasaPiedra                 <span class="c3">PuertaCasa · pendiente de guardar</span></div>
+  <div class="aviso"><strong>Nota.</strong> La jerarquía exacta puede variar un poco según el orden en que se usaron los pasos del menú. La puerta de la casa se crea con el paso 8 y debe guardarse en la escena (Ctrl+S).</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="salto">
+  <h2><span class="num">6</span>Cómo se interactúa con el juego</h2>
+  <div class="tarjetas">
+    <div class="tarjeta"><h4>Mirar y presionar E</h4><p>Al centro de la pantalla hay una mira. Cuando apunta a un objeto usable a menos de 2.2 m, aparece la acción, por ejemplo <em>[E] Tomar la escalera</em>, y E la ejecuta.</p></div>
+    <div class="tarjeta"><h4>Por cercanía</h4><p>La puerta de la casa no requiere apuntar: al acercarse aparece <em>[E] Entrar a la casa</em> y, adentro, <em>[E] Salir de la casa</em>.</p></div>
+    <div class="tarjeta"><h4>Instrucciones en pantalla</h4><p>Arriba a la izquierda, la misión muestra el paso actual y lo que el jugador lleva consigo. Abajo a la izquierda se ve la velocidad de la camioneta.</p></div>
+    <div class="tarjeta"><h4>Prioridad de la tecla E</h4><p>Si el jugador mira un objeto usable, E es para ese objeto; así no sale de la casa por error a mitad de la misión.</p></div>
+  </div>
+  <h3>Objetos con los que se puede interactuar</h3>
+  <table>
+    <tr><th style="width:24%">Objeto</th><th style="width:30%">Acción</th><th>Condición</th></tr>
+    <tr><td>Camioneta</td><td>Subir / Bajar</td><td>A pie junto a ella; para bajar, casi detenida.</td></tr>
+    <tr><td>Foco nuevo</td><td>Tomar foco nuevo</td><td>Si no lo lleva ya.</td></tr>
+    <tr><td>Escalera</td><td>Tomar / Subir</td><td>Tomar si está junto a la camioneta; subir si ya está colocada.</td></tr>
+    <tr><td>Socket</td><td>Colocar escalera / Enroscar foco</td><td>Colocar si lleva la escalera; enroscar si está arriba y lleva el foco.</td></tr>
+    <tr><td>Puerta de la casa</td><td>Entrar / Salir</td><td>A pie, cerca del punto exterior o interior.</td></tr>
+    <tr><td>Indicador</td><td>Se oculta al llegar</td><td>Al acercarse a la casa, a pie o en camioneta.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="evitar">
+  <h2><span class="num">7</span>Controles</h2>
+  <table>
+    <tr><th style="width:28%">Acción</th><th style="width:30%">A pie</th><th style="width:22%">En la camioneta</th><th>En la escalera</th></tr>
+    <tr><td>Moverse</td><td><span class="tecla">W</span> <span class="tecla">A</span> <span class="tecla">S</span> <span class="tecla">D</span></td><td><span class="tecla">W</span> acelerar<br><span class="tecla">S</span> frenar / reversa<br><span class="tecla">A</span><span class="tecla">D</span> girar</td><td>—</td></tr>
+    <tr><td>Mirar</td><td>Mouse</td><td>Cámara fija detrás</td><td>Mouse</td></tr>
+    <tr><td>Correr</td><td><span class="tecla">Shift</span></td><td>—</td><td>—</td></tr>
+    <tr><td>Agacharse</td><td><span class="tecla">C</span></td><td>—</td><td><span class="tecla">C</span> bajar</td></tr>
+    <tr><td>Saltar / Freno / Bajar</td><td><span class="tecla">Espacio</span> saltar</td><td><span class="tecla">Espacio</span> freno de mano</td><td><span class="tecla">Espacio</span> bajar</td></tr>
+    <tr><td>Interactuar</td><td><span class="tecla">E</span></td><td><span class="tecla">E</span> bajar de la camioneta</td><td><span class="tecla">E</span> enroscar el foco</td></tr>
+    <tr><td>Liberar el cursor</td><td><span class="tecla">Esc</span> (clic en la vista Game para volver)</td><td><span class="tecla">Esc</span></td><td><span class="tecla">Esc</span></td></tr>
+  </table>
+  <p>Velocidades actuales: caminar 2.5 m/s, correr 4.5 m/s (unos 16 km/h) y camioneta hasta 80 km/h. Todas se ajustan desde el Inspector.</p>
+</section>
+
+<!-- ============ 9 ============ -->
+<section>
+  <h2><span class="num">8</span>Misión: cambiar el foco</h2>
+  <p>Primera misión jugable. Enseña a prepararse con el material correcto y a trabajar en altura usando la escalera. Las instrucciones aparecen arriba a la izquierda durante toda la misión.</p>
+  <ol class="pasos">
+    <li><strong>Tomar un foco nuevo</strong>, que está detrás de la camioneta.</li>
+    <li><strong>Tomar la escalera</strong>, también junto a la camioneta.</li>
+    <li><strong>Entrar a la casa</strong> por la puerta y ubicar el socket colgante del techo.</li>
+    <li><strong>Colocar la escalera</strong>: mirar el socket y presionar E; la escalera queda debajo.</li>
+    <li><strong>Subir a la escalera</strong>: mirar la escalera y presionar E. Arriba no se puede caminar, solo mirar.</li>
+    <li><strong>Enroscar el foco</strong>: mirar el socket y presionar E. El foco sube girando tres vueltas en 2.5 segundos.</li>
+    <li><strong>El foco enciende</strong>: parpadea, se prende la luz cálida y el vidrio brilla.</li>
+    <li><strong>Bajar de la escalera</strong> con Espacio. Misión completada.</li>
+  </ol>
+  <h3>Cómo está construida</h3>
+  <ul>
+    <li><code>MisionFoco</code> concentra toda la lógica: qué lleva el jugador, en qué paso va, la animación de enroscado y el encendido.</li>
+    <li>Cada objeto tocable (foco, escalera, socket) tiene un componente pequeño, <code>InteraccionMision</code>, que le pregunta a la misión qué texto mostrar y qué hacer.</li>
+    <li>El evento <code>alCompletar</code> permite conectar después el pago, la recompensa o el siguiente trabajo sin tocar el código.</li>
+  </ul>
+</section>
+
+<!-- ============ 10 ============ -->
+<section>
+  <h2><span class="num">9</span>Scripts del proyecto</h2>
+  <table>
+    <tr><th style="width:27%">Script</th><th>Función</th><th style="width:13%">En escena</th></tr>
+    <tr><td><code>PlayerInputReader</code></td><td>Lee las acciones del Input System; los demás scripts leen de aquí.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>PlayerMovement</code></td><td>Caminar, correr, agacharse, saltar y gravedad, con escala de la escena.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>FirstPersonLook</code></td><td>Cámara con mouse y bloqueo del cursor.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>PlayerInteractor</code> · <code>IInteractable</code></td><td>Rayo desde la mira para usar objetos con E.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>CrosshairHUD</code></td><td>Mira y aviso "[E] acción" en pantalla.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>OcultarCuerpoPrimeraPersona</code></td><td>Oculta el cuerpo del electricista a su cámara y conserva la sombra.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>NPCAmbiente</code></td><td>NPC autónomo con estados Paseo y Espera sobre el NavMesh.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>CharacterAnimatorBridge</code></td><td>Envía <code>Velocidad</code> al Animator.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>VehicleController</code></td><td>Manejo arcade de la camioneta, piso, obstáculos e inclinación.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>ConducirCamioneta</code></td><td>Subir, bajar, velocidad máxima y ayuda en pantalla.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>FollowCamera</code></td><td>Cámara que sigue a la camioneta (fija o con mouse).</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>IndicadorMision</code></td><td>Marcador flotante que se oculta al llegar.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>MisionFoco</code> · <code>InteraccionMision</code></td><td>Misión del foco con escalera, enroscado y luz.</td><td class="c"><span class="estado ok">Sí</span></td></tr>
+    <tr><td><code>PuertaCasa</code></td><td>Entrar y salir de la casa por cercanía.</td><td class="c"><span class="estado pend">Por guardar</span></td></tr>
+    <tr><td><code>LevelController</code> · <code>LevelDefinition</code> · <code>LevelRequirements</code></td><td>Niveles, requisitos y pago.</td><td class="c"><span class="estado no">No</span></td></tr>
+    <tr><td><code>ProcedureStateMachine</code></td><td>Orden del procedimiento de seguridad y fallas.</td><td class="c"><span class="estado no">No</span></td></tr>
+    <tr><td><code>LifeSystem</code> · <code>Wallet</code> · <code>ExamController</code></td><td>Vidas, monedas y watts, examen de certificación.</td><td class="c"><span class="estado no">No</span></td></tr>
+    <tr><td><code>MapNode</code> · <code>VehicleMover</code></td><td>Mapa de niveles y viaje automático entre nodos.</td><td class="c"><span class="estado no">No</span></td></tr>
+    <tr><td><code>ThirdPersonMovement</code> · <code>ControlSwitcher</code> · <code>ControlTarget</code> · <code>ProceduralWalkBob</code> · <code>VehicleRouteFollower</code> · <code>WaypointPath</code> · <code>InteractableEvent</code></td><td>Alternativas o utilidades que hoy no se usan (tercera persona, cambio de personaje con Tab, rutas automáticas).</td><td class="c"><span class="estado no">No</span></td></tr>
+    <tr><td><code>CiudadNPCMenu</code> · <code>UtilidadesEditor</code> · <code>NPCRigImporter</code></td><td>Herramientas del editor (no van en el juego final).</td><td class="c">Editor</td></tr>
+  </table>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="evitar">
+  <h2><span class="num">10</span>Herramienta del editor: menú Electricista</h2>
+  <p>Para no armar cada componente a mano, la configuración se hace desde <strong>Electricista → Ciudad</strong> en la barra de menús de Unity. Solo funciona sobre <code>SampleScene</code> y con el juego detenido.</p>
+  <table>
+    <tr><th style="width:44%">Paso</th><th>Qué hace</th></tr>
+    <tr><td>0. Reparar colisiones</td><td>Cajas en edificios, malla en terreno y casa interior; desactiva el rayo de mouse de las cámaras.</td></tr>
+    <tr><td>1. Configurar NPC</td><td>Electricista en primera persona; los demás NPC autónomos.</td></tr>
+    <tr><td>2. Preparar navegación</td><td>NavMeshSurface, obstáculos, áreas Calle/Cruce y agente a la escala de la ciudad.</td></tr>
+    <tr><td>3. Volumen de calle / cruce</td><td>Marca calles prohibidas y pasos peatonales para los NPC.</td></tr>
+    <tr><td>4. Poner modelos con rig</td><td>Cambia los NPC por su versión con esqueleto y crea el Animator.</td></tr>
+    <tr><td>5. Organizar indicadores</td><td>Agrupa los marcadores en <code>Indicadores</code> con su componente.</td></tr>
+    <tr><td>6. Configurar camioneta</td><td>Raíz, manejo, cámara y obstáculo de navegación.</td></tr>
+    <tr><td>7. Crear misión: cambiar el foco</td><td>Arma la misión alrededor del socket colgante.</td></tr>
+    <tr><td>8. Puerta (automática o con la vista)</td><td>Crea los puntos para entrar y salir de la casa.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 12 ============ -->
+<section>
+  <h2><span class="num">11</span>Limitaciones conocidas</h2>
+  <ul>
+    <li><strong>Sin animación de reposo (Idle):</strong> al detenerse, el NPC se queda congelado a medio paso.</li>
+    <li><strong>Altura del socket:</strong> podría estar más alto de lo que alcanza el electricista desde la escalera (unos 3.3 m); el paso 7 del menú lo indica.</li>
+    <li><strong>Indicador en otra casa:</strong> el indicador está sobre la casa de madera y la misión ocurre en la casa de piedra.</li>
+    <li><strong>Interfaz temporal:</strong> los textos en pantalla usan IMGUI; aún no hay Canvas, menús ni pantalla de pausa.</li>
+    <li><strong>Sin sonido</strong> ni efectos de partículas.</li>
+    <li><strong>Sistemas sin conectar:</strong> vidas, monedas, niveles, examen y procedimiento de seguridad aún no participan en el juego.</li>
+    <li><strong>Sin guardado de progreso</strong> de la misión.</li>
+    <li><strong>Modelos pesados:</strong> varios FBX superan los 100 MB; la casa interior usa su malla completa como colisión.</li>
+    <li><strong>Carpetas duplicadas</strong> del socket y del foco en <code>Assets/Models</code>.</li>
+    <li><strong>La camioneta no choca con los NPC</strong> (no tienen collider) y no tiene llantas que giren.</li>
+  </ul>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="evitar">
+  <h2><span class="num">12</span>Qué hacer a continuación</h2>
+  <ol class="pasos">
+    <li>Colocar la puerta con <em>8. Colocar la puerta donde apunta la vista de escena</em> y <strong>guardar la escena</strong>.</li>
+    <li>Revisar la altura del socket y, si hace falta, bajarlo y volver a usar el paso 7.</li>
+    <li>Mover el indicador a la casa de piedra (o agregar uno nuevo) para que guíe a la misión.</li>
+    <li>Colocar los volúmenes de calle y cruce, y volver a hornear el NavMesh.</li>
+    <li>Descargar la animación Idle de Meshy y usar de nuevo el paso 4.</li>
+    <li>Probar la misión completa de principio a fin y anotar los ajustes.</li>
+    <li>Ordenar las carpetas duplicadas y respaldar en Unity Version Control.</li>
+  </ol>
+</section>
+
+<!-- ============ 14 ============ -->
+<section>
+  <h2><span class="num">13</span>Mejoras para la siguiente actualización</h2>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:28%">Mejora</th><th>Descripción</th><th style="width:12%">Prioridad</th></tr>
+    <tr><td class="c">1</td><td><strong>Conectar la misión al sistema de niveles</strong></td><td>Usar <code>LevelController</code> para pagar monedas, consumir vidas en errores y desbloquear el siguiente trabajo al terminar.</td><td class="c"><span class="estado ok">Alta</span></td></tr>
+    <tr><td class="c">2</td><td><strong>Seguridad en la misión del foco</strong></td><td>Agregar "apagar el interruptor o el apagador antes de cambiar el foco" y la consecuencia cómica si no se hace.</td><td class="c"><span class="estado ok">Alta</span></td></tr>
+    <tr><td class="c">3</td><td><strong>Interfaz con Canvas</strong></td><td>Reemplazar los textos IMGUI por una interfaz diseñada: briefing del cliente, menú de pausa, pantalla de misión completada.</td><td class="c"><span class="estado ok">Alta</span></td></tr>
+    <tr><td class="c">4</td><td><strong>Trabajo 2: cambio de contacto</strong></td><td>Usar <code>ProcedureStateMachine</code>: centro de carga, bloqueo y etiquetado, multímetro y conexión de fase, neutro y tierra.</td><td class="c"><span class="estado ok">Alta</span></td></tr>
+    <tr><td class="c">5</td><td><strong>Manos en primera persona</strong></td><td>Brazos visibles que sostienen el foco y animan el enroscado y el uso de herramientas.</td><td class="c"><span class="estado pend">Media</span></td></tr>
+    <tr><td class="c">6</td><td><strong>Cinturón de herramientas</strong></td><td>Elegir la herramienta en mano (teclas 1/2 o rueda) y mostrarla en pantalla.</td><td class="c"><span class="estado pend">Media</span></td></tr>
+    <tr><td class="c">7</td><td><strong>Sonido</strong></td><td>Pasos, motor de la camioneta, clic del foco, chispazos y música de ambiente.</td><td class="c"><span class="estado pend">Media</span></td></tr>
+    <tr><td class="c">8</td><td><strong>Animación Idle y más vecinos</strong></td><td>Reposo natural de los NPC y más personajes autónomos en la ciudad.</td><td class="c"><span class="estado pend">Media</span></td></tr>
+    <tr><td class="c">9</td><td><strong>Guardado de progreso</strong></td><td>Guardar misiones completadas, herramientas, monedas y vidas.</td><td class="c"><span class="estado pend">Media</span></td></tr>
+    <tr><td class="c">10</td><td><strong>Optimización de modelos</strong></td><td>Remesh de edificios, texturas más ligeras y colisiones simplificadas de la casa interior.</td><td class="c"><span class="estado pend">Media</span></td></tr>
+    <tr><td class="c">11</td><td><strong>Menú principal y tutorial</strong></td><td>Pantalla de inicio, opciones (sensibilidad, volumen) y tutorial guiado de controles.</td><td class="c"><span class="estado no">Baja</span></td></tr>
+    <tr><td class="c">12</td><td><strong>Mapa o minimapa</strong></td><td>Ver la ubicación de los trabajos disponibles y de la camioneta.</td><td class="c"><span class="estado no">Baja</span></td></tr>
+    <tr><td class="c">13</td><td><strong>Camioneta más realista</strong></td><td>Llantas separadas que giren, choque con NPC y estacionamiento junto a las casas.</td><td class="c"><span class="estado no">Baja</span></td></tr>
+    <tr><td class="c">14</td><td><strong>Pruebas automáticas</strong></td><td>Pruebas del procedimiento de seguridad y de la misión con el Test Framework de Unity.</td><td class="c"><span class="estado no">Baja</span></td></tr>
+  </table>
+  <p class="pie">Ohm Sweet Ohm · Documento de desarrollo · Prototipo 0.2</p>
+</section>
+
+</body>
+</html>

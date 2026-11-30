@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ohm Sweet Ohm · Documento de concepto</title>
+<style>
+  @page { size: Letter; margin: 18mm 18mm 20mm 18mm; }
+  :root {
+    --azul: #12263A;
+    --azul2: #1E3D59;
+    --amarillo: #F5B700;
+    --cian: #1B9AAA;
+    --gris: #5B6670;
+    --claro: #F3F5F7;
+    --linea: #D9DEE3;
+    --rojo: #C8463D;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1E252B; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { color: var(--azul); line-height: 1.2; }
+  h2 { font-size: 17pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2.5pt solid var(--amarillo); break-after: avoid; }
+  h2 .num { color: var(--amarillo); margin-right: 3mm; }
+  h3 { font-size: 12pt; margin: 5mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  strong { color: var(--azul); }
+  section { margin-bottom: 8mm; }
+  .salto { break-before: page; }
+  .evitar { break-inside: avoid; }
+
+  /* Portada */
+  .portada { height: 236mm; display: flex; flex-direction: column; justify-content: space-between; border-radius: 3mm;
+             background: var(--azul); color: #fff; margin: 0; padding: 24mm 18mm 16mm; position: relative; overflow: hidden; }
+  .portada .rayo { position: absolute; right: -10mm; top: 40mm; width: 110mm; height: 150mm; opacity: .07; }
+  .portada .etiqueta { display: inline-block; background: var(--amarillo); color: var(--azul); font-weight: 700;
+                       font-size: 9pt; letter-spacing: 1.5pt; padding: 1.5mm 4mm; border-radius: 1mm; text-transform: uppercase; }
+  .portada h1 { color: #fff; font-size: 44pt; margin: 8mm 0 2mm; letter-spacing: -.5pt; }
+  .portada h1 span { color: var(--amarillo); }
+  .portada .sub { font-size: 15pt; color: #CFE3EE; max-width: 140mm; margin: 0; }
+  .portada .lema { font-size: 12pt; color: #fff; border-left: 3pt solid var(--amarillo); padding-left: 4mm; margin-top: 12mm; max-width: 130mm; }
+  .portada .datos { display: flex; gap: 10mm; font-size: 9.5pt; color: #CFE3EE; border-top: 1pt solid rgba(255,255,255,.25); padding-top: 5mm; }
+  .portada .datos b { display: block; color: #fff; font-size: 10.5pt; }
+
+  /* Bloques */
+  .pitch { background: var(--claro); border-left: 4pt solid var(--cian); padding: 4mm 5mm; border-radius: 1.5mm; font-size: 11.5pt; }
+  .tarjetas { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 3mm 0; }
+  .tarjetas.tres { grid-template-columns: 1fr 1fr 1fr; }
+  .tarjeta { border: 1pt solid var(--linea); border-top: 3pt solid var(--cian); border-radius: 1.5mm; padding: 3mm 4mm; break-inside: avoid; }
+  .tarjeta h4 { margin: 0 0 1.5mm; color: var(--azul); font-size: 10.5pt; }
+  .tarjeta p { margin: 0; font-size: 9.8pt; color: #39424A; }
+  .tarjeta.amarilla { border-top-color: var(--amarillo); }
+  .tarjeta.roja { border-top-color: var(--rojo); }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.6pt; break-inside: auto; }
+  th { background: var(--azul); color: #fff; text-align: left; padding: 2mm 3mm; font-weight: 600; }
+  td { padding: 2mm 3mm; border-bottom: 1pt solid var(--linea); vertical-align: top; }
+  tr { break-inside: avoid; }
+  tr:nth-child(even) td { background: #FAFBFC; }
+  td.c { text-align: center; }
+  .tecla { display: inline-block; min-width: 6mm; text-align: center; border: 1pt solid #9AA5AF; border-bottom-width: 2pt;
+           border-radius: 1mm; padding: 0 1.5mm; font-size: 9pt; font-weight: 600; background: #fff; }
+
+  /* Bucle de juego */
+  .bucle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 6mm; margin: 4mm 0 2mm; }
+  .paso { background: var(--claro); border: 1pt solid var(--linea); border-radius: 2mm; padding: 3mm; position: relative; break-inside: avoid; min-height: 26mm; }
+  .paso .n { display: inline-flex; width: 6mm; height: 6mm; border-radius: 50%; background: var(--amarillo); color: var(--azul);
+             font-weight: 700; font-size: 8.5pt; align-items: center; justify-content: center; margin-bottom: 1mm; }
+  .paso b { display: block; color: var(--azul); font-size: 10pt; }
+  .paso span { font-size: 8.8pt; color: var(--gris); }
+  .paso:not(.ultimo)::after { content: "➜"; position: absolute; right: -5mm; top: 9mm; color: var(--cian); font-size: 12pt; }
+  .paso.fin-fila::after { content: ""; }
+  .nota-bucle { font-size: 9pt; color: var(--gris); text-align: center; margin-top: 1mm; }
+
+  .procedimiento { counter-reset: p; list-style: none; padding: 0; }
+  .procedimiento li { counter-increment: p; position: relative; padding: 1.5mm 0 1.5mm 10mm; border-bottom: 1pt dashed var(--linea); margin: 0; }
+  .procedimiento li::before { content: counter(p); position: absolute; left: 0; top: 1.5mm; width: 6.5mm; height: 6.5mm; border-radius: 50%;
+                              background: var(--azul); color: #fff; font-size: 8.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+  .aviso { background: #FFF7DB; border: 1pt solid #F0D58A; border-radius: 1.5mm; padding: 3mm 4mm; font-size: 9.6pt; }
+  .indice { columns: 2; column-gap: 10mm; font-size: 10.5pt; padding-left: 0; list-style: none; }
+  .indice li { border-bottom: 1pt dotted var(--linea); padding: 1mm 0; break-inside: avoid; }
+  .indice b { color: var(--amarillo); display: inline-block; width: 8mm; }
+  .pie { font-size: 8.5pt; color: var(--gris); text-align: center; margin-top: 10mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<div class="portada">
+  <svg class="rayo" viewBox="0 0 100 140"><polygon points="58,0 10,80 46,80 32,140 90,52 54,52 72,0" fill="#F5B700"/></svg>
+  <div>
+    <div class="etiqueta">Documento de concepto · Previo al desarrollo</div>
+    <h1>Ohm Sweet <span>Ohm</span></h1>
+    <p class="sub">Videojuego educativo en 3D para aprender a hacer instalaciones y reparaciones eléctricas residenciales de forma segura.</p>
+    <p class="lema">“Aprende a trabajar con electricidad donde equivocarse no duele: cada error es una explicación, no un accidente.”</p>
+  </div>
+  <div class="datos">
+    <div><b>Género</b>Simulación educativa · Primera persona</div>
+    <div><b>Plataforma</b>PC (Windows) · Unity 6</div>
+    <div><b>Público</b>Estudiantes de 14 años en adelante</div>
+    <div><b>Versión</b>0.1 · Concepto</div>
+  </div>
+</div>
+
+<!-- ============ ÍNDICE ============ -->
+<section class="salto">
+  <h2>Contenido</h2>
+  <ul class="indice">
+    <li><b>1</b>Resumen del proyecto</li>
+    <li><b>2</b>Objetivo principal</li>
+    <li><b>3</b>Público objetivo</li>
+    <li><b>4</b>Fantasía del jugador y concepto</li>
+    <li><b>5</b>Bucle principal de juego</li>
+    <li><b>6</b>Mecánicas principales</li>
+    <li><b>7</b>Trabajos y progresión</li>
+    <li><b>8</b>Seguridad como mecánica central</li>
+    <li><b>9</b>Herramientas</li>
+    <li><b>10</b>Mundo, personajes y ambientación</li>
+    <li><b>11</b>Sistemas de apoyo: vidas, economía y certificaciones</li>
+    <li><b>12</b>Controles</li>
+    <li><b>13</b>Estilo visual, audio e interfaz</li>
+    <li><b>14</b>Tecnología y producción de arte</li>
+    <li><b>15</b>Alcance: prototipo y versiones futuras</li>
+    <li><b>16</b>Riesgos y cómo atenderlos</li>
+    <li><b>17</b>Criterios de éxito</li>
+  </ul>
+</section>
+
+<!-- ============ 1 ============ -->
+<section>
+  <h2><span class="num">1</span>Resumen del proyecto</h2>
+  <div class="pitch">
+    <strong>Ohm Sweet Ohm</strong> es un videojuego en primera persona en el que el jugador es un <strong>electricista que empieza su carrera</strong> en una pequeña ciudad. Recibe trabajos de los vecinos —cambiar un foco, reemplazar un apagador, cambiar un contacto quemado o tender cable nuevo—, maneja su camioneta hasta la casa, entra, elige las herramientas correctas y sigue el <strong>procedimiento seguro</strong> paso a paso. Si se salta un paso de seguridad, el juego lo muestra con una consecuencia exagerada y cómica, y enseguida explica qué salió mal y por qué.
+  </div>
+  <p style="margin-top:4mm">La idea nace de una necesidad concreta: practicar trabajos eléctricos reales es riesgoso y requiere materiales, supervisión y un lugar adecuado. Un entorno virtual permite <strong>repetir, equivocarse y aprender</strong> sin peligro, y llegar a la práctica real ya sabiendo qué herramienta usar y en qué orden hacer las cosas.</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section>
+  <h2><span class="num">2</span>Objetivo principal</h2>
+  <p><strong>Enseñar a realizar modificaciones eléctricas residenciales básicas de forma segura, aprendiendo a usar las herramientas necesarias, mediante la práctica en un entorno 3D interactivo.</strong></p>
+  <h3>Objetivos de aprendizaje</h3>
+  <div class="tarjetas">
+    <div class="tarjeta"><h4>Seguridad primero</h4><p>Desenergizar antes de tocar: identificar el interruptor correcto, bloquearlo, etiquetarlo y verificar ausencia de tensión.</p></div>
+    <div class="tarjeta"><h4>Herramienta correcta</h4><p>Reconocer para qué sirve cada herramienta (multímetro, desarmadores, pinzas, pelacables, escalera) y cuándo usarla.</p></div>
+    <div class="tarjeta"><h4>Orden del procedimiento</h4><p>Seguir una secuencia lógica: preparar, desenergizar, verificar, trabajar, reenergizar y probar.</p></div>
+    <div class="tarjeta"><h4>Conexiones correctas</h4><p>Identificar fase, neutro, retorno y tierra por su color y función, y conectarlos en la terminal correcta.</p></div>
+  </div>
+  <h3>Objetivos del juego</h3>
+  <ul>
+    <li>Que aprender sea <strong>divertido y motivante</strong>: progresión, recompensas y humor en los errores.</li>
+    <li>Que el jugador <strong>entienda el porqué</strong> de cada paso, no solo que memorice el orden.</li>
+    <li>Que pueda <strong>practicar sin castigo</strong> (modo práctica) y luego <strong>demostrar</strong> lo aprendido (trabajos calificados y certificaciones).</li>
+  </ul>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="evitar">
+  <h2><span class="num">3</span>Público objetivo</h2>
+  <div class="tarjetas tres">
+    <div class="tarjeta amarilla"><h4>Estudiantes técnicos</h4><p>Bachillerato técnico y carreras afines a electricidad que necesitan practicar antes del taller.</p></div>
+    <div class="tarjeta amarilla"><h4>Docentes</h4><p>Una herramienta de apoyo para explicar procedimientos y evaluar si el alumno sigue el orden seguro.</p></div>
+    <div class="tarjeta amarilla"><h4>Público general</h4><p>Personas que quieren aprender a cambiar un foco o un apagador en casa sin arriesgarse.</p></div>
+  </div>
+  <p>Se asume poca o ninguna experiencia previa. Los primeros trabajos enseñan los controles y los conceptos básicos; la dificultad aumenta poco a poco.</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="salto">
+  <h2><span class="num">4</span>Fantasía del jugador y concepto</h2>
+  <p>El jugador vive la experiencia de <strong>convertirse en el electricista de confianza del barrio</strong>. Empieza con una camioneta, unas cuantas herramientas básicas y trabajos sencillos. Conforme resuelve problemas, gana dinero, compra mejores herramientas, obtiene certificaciones y los vecinos le confían trabajos más complejos.</p>
+  <div class="tarjetas">
+    <div class="tarjeta"><h4>Realista en lo importante</h4><p>Los pasos, las herramientas y los colores de los cables siguen la práctica real. Lo que se aprende sirve fuera del juego.</p></div>
+    <div class="tarjeta"><h4>Exagerado en lo divertido</h4><p>Los errores provocan consecuencias cómicas (chispazos, humo, el personaje tiznado) seguidas de una explicación clara.</p></div>
+    <div class="tarjeta"><h4>Ver con sus propios ojos</h4><p>Vista en primera persona: el jugador ve lo que ve el electricista y se acerca a apagadores, contactos y cables.</p></div>
+    <div class="tarjeta"><h4>Un mundo vivo</h4><p>Una ciudad con casas, escuela, iglesia, tienda, cancha y vecinos que caminan por las aceras.</p></div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section>
+  <h2><span class="num">5</span>Bucle principal de juego</h2>
+  <p>Cada trabajo sigue el mismo ciclo. Así el jugador sabe qué esperar y puede concentrarse en aprender el procedimiento.</p>
+  <div class="bucle">
+    <div class="paso"><div class="n">1</div><b>Recibir el trabajo</b><span>Un indicador flota sobre la casa del cliente.</span></div>
+    <div class="paso"><div class="n">2</div><b>Revisar requisitos</b><span>Herramientas, certificación y costo del trabajo.</span></div>
+    <div class="paso"><div class="n">3</div><b>Viajar</b><span>Manejar la camioneta por la ciudad hasta la casa.</span></div>
+    <div class="paso fin-fila"><div class="n">4</div><b>Entrar</b><span>Llegar a la puerta y entrar a la casa.</span></div>
+    <div class="paso"><div class="n">5</div><b>Leer el encargo</b><span>El cliente explica la falla.</span></div>
+    <div class="paso"><div class="n">6</div><b>Preparar</b><span>Tomar las herramientas y materiales de la camioneta.</span></div>
+    <div class="paso"><div class="n">7</div><b>Hacer el trabajo</b><span>Seguir el procedimiento seguro paso a paso.</span></div>
+    <div class="paso ultimo"><div class="n">8</div><b>Cobrar y mejorar</b><span>Pago, bonificación y nuevas herramientas.</span></div>
+  </div>
+  <p class="nota-bucle">Al terminar, el jugador regresa a la ciudad y elige el siguiente trabajo.</p>
+</section>
+
+<!-- ============ 6 ============ -->
+<section>
+  <h2><span class="num">6</span>Mecánicas principales</h2>
+  <table>
+    <tr><th style="width:26%">Mecánica</th><th>Descripción</th></tr>
+    <tr><td><strong>Exploración a pie</strong></td><td>Caminar, correr, agacharse y mirar en primera persona por la ciudad y dentro de las casas.</td></tr>
+    <tr><td><strong>Conducción</strong></td><td>Subir a la camioneta del electricista para recorrer la ciudad mucho más rápido; bajar junto a la casa del cliente.</td></tr>
+    <tr><td><strong>Interacción contextual</strong></td><td>Al mirar un objeto cercano aparece una acción: “[E] Tomar escalera”, “[E] Enroscar el foco”, “[E] Entrar a la casa”.</td></tr>
+    <tr><td><strong>Cinturón de herramientas</strong></td><td>Cambiar la herramienta en mano. La acción depende de la herramienta: con multímetro se mide, con desarmador se afloja.</td></tr>
+    <tr><td><strong>Procedimiento por pasos</strong></td><td>Cada trabajo tiene un orden correcto. Hacer un paso fuera de orden o saltarse la seguridad provoca una falla con explicación.</td></tr>
+    <tr><td><strong>Conexión de cables</strong></td><td>Minijuego para conectar cada conductor (fase, neutro, retorno, tierra) a su terminal correcta.</td></tr>
+    <tr><td><strong>Animaciones de trabajo</strong></td><td>Acciones visibles: subir la escalera, enroscar el foco, retirar la placa, encender la luz al terminar.</td></tr>
+    <tr><td><strong>Retroalimentación</strong></td><td>Instrucción del paso actual en pantalla, aviso de herramienta incorrecta y explicación educativa tras cada error.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 7 ============ -->
+<section>
+  <h2><span class="num">7</span>Trabajos y progresión</h2>
+  <p>La progresión va de lo más sencillo a lo más complejo. Cada trabajo introduce una idea nueva y repite las anteriores.</p>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:20%">Trabajo</th><th style="width:40%">Qué se aprende</th><th>Herramientas</th><th style="width:9%">Dificultad</th></tr>
+    <tr><td class="c">1</td><td><strong>Cambio de foco</strong></td><td>Trabajo en altura, uso correcto de la escalera, enroscar el foco y probar que encienda.</td><td>Escalera, foco nuevo</td><td class="c">★</td></tr>
+    <tr><td class="c">2</td><td><strong>Cambio de contacto quemado</strong></td><td>Identificar el circuito, bloquear y etiquetar, verificar ausencia de tensión, conectar fase, neutro y tierra.</td><td>Multímetro, desarmadores, candado de bloqueo</td><td class="c">★★</td></tr>
+    <tr><td class="c">3</td><td><strong>Cambio de apagador</strong></td><td>Diferencia entre fase y retorno; por qué el apagador interrumpe la fase.</td><td>Desarmadores, pinzas, multímetro</td><td class="c">★★</td></tr>
+    <tr><td class="c">4</td><td><strong>Cable nuevo</strong></td><td>Pelar, empalmar y aislar; código de colores; elegir el cable adecuado.</td><td>Pelacables, pinzas, cinta de aislar</td><td class="c">★★★</td></tr>
+    <tr><td class="c">5</td><td><strong>Centro de carga</strong> (futuro)</td><td>Interruptores termomagnéticos, circuitos y protección.</td><td>Multímetro, desarmadores</td><td class="c">★★★★</td></tr>
+  </table>
+
+  <h3>Ejemplo de procedimiento: cambio de contacto quemado</h3>
+  <ol class="procedimiento">
+    <li>Ir al centro de carga de la casa.</li>
+    <li>Identificar el interruptor que alimenta el contacto y apagarlo.</li>
+    <li>Colocar el candado y la etiqueta de bloqueo.</li>
+    <li>Verificar ausencia de tensión con el multímetro.</li>
+    <li>Retirar el contacto dañado y conectar el nuevo respetando fase, neutro y tierra.</li>
+    <li>Retirar el bloqueo y reenergizar el circuito.</li>
+    <li>Probar el contacto.</li>
+  </ol>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="evitar">
+  <h2><span class="num">8</span>Seguridad como mecánica central</h2>
+  <p>La seguridad no es un texto de advertencia: <strong>es la mecánica que se evalúa</strong>. El juego detecta los errores típicos y responde a cada uno con una consecuencia y una lección.</p>
+  <table>
+    <tr><th style="width:28%">Error del jugador</th><th style="width:30%">Consecuencia en el juego</th><th>Lección</th></tr>
+    <tr><td>Tocar un contacto sin desenergizar</td><td>Chispazo y personaje tiznado</td><td>Siempre bloquear el interruptor y verificar antes de tocar.</td></tr>
+    <tr><td>Verificar con un instrumento inadecuado</td><td>Explosión de chispas</td><td>Usar el multímetro en la escala correcta.</td></tr>
+    <tr><td>Invertir fase y neutro</td><td>Corto con humo</td><td>Identificar cada conductor antes de conectarlo.</td></tr>
+    <tr><td>Hacer un paso fuera de orden</td><td>Aviso sin animación especial</td><td>Recordatorio del orden correcto del procedimiento.</td></tr>
+  </table>
+  <div class="aviso"><strong>Referencia normativa.</strong> Los procedimientos se basarán en la práctica recomendada y en normas mexicanas como la NOM-029-STPS (seguridad en el mantenimiento de instalaciones eléctricas, bloqueo y etiquetado) y la NOM-001-SEDE (instalaciones eléctricas). Todo el contenido técnico deberá ser revisado por un docente o especialista antes de publicarse.</div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section>
+  <h2><span class="num">9</span>Herramientas</h2>
+  <div class="tarjetas tres">
+    <div class="tarjeta"><h4>Multímetro</h4><p>Verificar ausencia de tensión y probar al final. Herramienta clave de seguridad.</p></div>
+    <div class="tarjeta"><h4>Desarmadores</h4><p>Plano y de cruz, para placas y terminales.</p></div>
+    <div class="tarjeta"><h4>Pinzas de electricista</h4><p>Cortar, doblar y sujetar conductores.</p></div>
+    <div class="tarjeta"><h4>Pelacables</h4><p>Retirar el aislamiento sin dañar el cobre.</p></div>
+    <div class="tarjeta"><h4>Escalera de tijera</h4><p>Trabajo en altura: colocarla bajo el punto de trabajo y subir con cuidado.</p></div>
+    <div class="tarjeta"><h4>Candado y etiqueta</h4><p>Bloqueo del interruptor para que nadie reenergice mientras se trabaja.</p></div>
+    <div class="tarjeta"><h4>Cinta de aislar</h4><p>Aislar empalmes y uniones.</p></div>
+    <div class="tarjeta"><h4>Materiales</h4><p>Focos, apagadores, contactos y cable de colores.</p></div>
+    <div class="tarjeta"><h4>Probador de voltaje</h4><p>Herramienta “trampa”: no sirve para verificar ausencia de tensión con seguridad.</p></div>
+  </div>
+  <p>Algunas herramientas se tienen desde el inicio y otras se compran o se obtienen como recompensa. Un trabajo no se puede iniciar sin las herramientas requeridas, lo que enseña a <strong>prepararse antes de salir</strong>.</p>
+</section>
+
+<!-- ============ 10 ============ -->
+<section>
+  <h2><span class="num">10</span>Mundo, personajes y ambientación</h2>
+  <h3>La ciudad</h3>
+  <p>Una ciudad pequeña de estilo mexicano, organizada en cuadras con calles, aceras, cruces peatonales y áreas verdes. Incluye casas de distintos tipos (de madera, de piedra, vieja, abandonada, en construcción), una escuela, una iglesia, una tienda de conveniencia, un cibercafé, una cancha y juegos infantiles. La ciudad funciona como <strong>mapa de trabajos</strong>: cada casa puede tener una falla que reparar.</p>
+  <h3>Interiores</h3>
+  <p>Las casas con trabajo activo tienen interior recorrible. Dentro solo son interactuables los objetos que forman parte del trabajo (socket, foco, apagador, contacto, centro de carga), con el mismo estilo visual que el exterior.</p>
+  <h3>Personajes</h3>
+  <div class="tarjetas">
+    <div class="tarjeta amarilla"><h4>El electricista (jugador)</h4><p>Joven técnico que empieza su carrera. Lo controla el jugador; el resto de los personajes se mueve solo.</p></div>
+    <div class="tarjeta amarilla"><h4>Vecinos y clientes</h4><p>Personajes que caminan por las aceras y plazas, se detienen y siguen su camino. Algunos encargan trabajos.</p></div>
+    <div class="tarjeta amarilla"><h4>Estudiante</h4><p>Personaje de ambiente que da vida a la ciudad; en el futuro podría ser un aprendiz que acompaña al jugador.</p></div>
+    <div class="tarjeta amarilla"><h4>La camioneta</h4><p>Vehículo de trabajo del electricista: transporte rápido y lugar donde se guardan herramientas y materiales.</p></div>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section>
+  <h2><span class="num">11</span>Sistemas de apoyo</h2>
+  <table>
+    <tr><th style="width:22%">Sistema</th><th>Funcionamiento</th></tr>
+    <tr><td><strong>Vidas</strong></td><td>Tres vidas. Un error de seguridad en un trabajo calificado consume una. Se recupera una vida cada 10 minutos, incluso con el juego cerrado. Sin vidas, el jugador regresa a la oficina.</td></tr>
+    <tr><td><strong>Modo práctica</strong></td><td>Repetir cualquier trabajo sin perder vidas. El error se explica igual, pero el pago es menor.</td></tr>
+    <tr><td><strong>Monedas</strong></td><td>Se ganan con cada trabajo. Bonificación si se hace sin errores; pago reducido al repetir un trabajo. Sirven para comprar herramientas.</td></tr>
+    <tr><td><strong>Watts</strong></td><td>Segunda moneda que se obtiene con certificaciones y trabajos especiales. Sirve para desbloquear trabajos más avanzados.</td></tr>
+    <tr><td><strong>Certificaciones</strong></td><td>Exámenes opcionales de opción múltiple con tiempo límite. Aprobar desbloquea trabajos que exigen esa certificación.</td></tr>
+    <tr><td><strong>Indicadores</strong></td><td>Marcadores flotantes sobre las casas con trabajo disponible; desaparecen al llegar.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="evitar">
+  <h2><span class="num">12</span>Controles</h2>
+  <table>
+    <tr><th style="width:30%">Acción</th><th style="width:35%">A pie</th><th>En la camioneta</th></tr>
+    <tr><td>Moverse</td><td><span class="tecla">W</span> <span class="tecla">A</span> <span class="tecla">S</span> <span class="tecla">D</span></td><td><span class="tecla">W</span> acelerar · <span class="tecla">S</span> frenar/reversa · <span class="tecla">A</span><span class="tecla">D</span> girar</td></tr>
+    <tr><td>Mirar</td><td>Mouse</td><td>Cámara estable detrás de la camioneta</td></tr>
+    <tr><td>Correr / Freno de mano</td><td><span class="tecla">Shift</span></td><td><span class="tecla">Espacio</span></td></tr>
+    <tr><td>Agacharse</td><td><span class="tecla">C</span></td><td>—</td></tr>
+    <tr><td>Saltar / Bajar de la escalera</td><td><span class="tecla">Espacio</span></td><td>—</td></tr>
+    <tr><td>Interactuar</td><td><span class="tecla">E</span></td><td><span class="tecla">E</span> bajar de la camioneta</td></tr>
+    <tr><td>Cambiar herramienta</td><td><span class="tecla">1</span> / <span class="tecla">2</span> o rueda del mouse</td><td>—</td></tr>
+  </table>
+  <p>También se planea soporte para control (gamepad) mediante el Input System de Unity.</p>
+</section>
+
+<!-- ============ 13 ============ -->
+<section>
+  <h2><span class="num">13</span>Estilo visual, audio e interfaz</h2>
+  <div class="tarjetas">
+    <div class="tarjeta"><h4>Estilo visual</h4><p>Modelos 3D con texturas realistas y un estilo uniforme en ciudad, interiores, personajes y herramientas. Iluminación cálida; la luz cambia de forma visible cuando un foco enciende.</p></div>
+    <div class="tarjeta"><h4>Interfaz</h4><p>Mínima y clara: mira al centro, acción disponible bajo la mira, instrucción del paso actual arriba a la izquierda e información del vehículo abajo.</p></div>
+    <div class="tarjeta"><h4>Audio</h4><p>Ambiente de ciudad, motor de la camioneta, sonidos de herramientas, clic de interruptores y chispazos para los errores.</p></div>
+    <div class="tarjeta"><h4>Tono</h4><p>Amable y con humor. Los errores se presentan de forma cómica, nunca violenta, siempre seguidos de una explicación.</p></div>
+  </div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="evitar">
+  <h2><span class="num">14</span>Tecnología y producción de arte</h2>
+  <table>
+    <tr><th style="width:28%">Área</th><th>Decisión</th></tr>
+    <tr><td><strong>Motor</strong></td><td>Unity 6 con Universal Render Pipeline (URP).</td></tr>
+    <tr><td><strong>Entrada</strong></td><td>Input System de Unity (teclado, mouse y control).</td></tr>
+    <tr><td><strong>Navegación</strong></td><td>AI Navigation (NavMesh) para que los vecinos caminen por aceras y cruces sin invadir las calles.</td></tr>
+    <tr><td><strong>Modelos 3D</strong></td><td>Generados con Meshy AI (imagen a 3D y texto a 3D), optimizados con remesh para reducir polígonos.</td></tr>
+    <tr><td><strong>Personajes</strong></td><td>Rigging y animaciones (caminar, correr, reposo) desde Meshy; configurados como Humanoid en Unity.</td></tr>
+    <tr><td><strong>Objetos interactuables</strong></td><td>Cada pieza que se cambia (foco, socket, apagador, contacto, escalera) se genera por separado para poder animarla e intercambiarla.</td></tr>
+    <tr><td><strong>Datos</strong></td><td>Trabajos, herramientas y procedimientos definidos como datos (ScriptableObjects) para agregar contenido sin programar de nuevo.</td></tr>
+    <tr><td><strong>Control de versiones</strong></td><td>Unity Version Control para respaldar el proyecto y su historial.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="evitar">
+  <h2><span class="num">15</span>Alcance: prototipo y versiones futuras</h2>
+  <div class="tarjetas">
+    <div class="tarjeta"><h4>Prototipo (primera meta)</h4>
+      <ul style="margin:1mm 0 0; font-size:9.8pt">
+        <li>Ciudad recorrible a pie y en camioneta.</li>
+        <li>Electricista en primera persona.</li>
+        <li>Vecinos con movimiento autónomo y animación.</li>
+        <li>Una casa con interior y entrada por la puerta.</li>
+        <li>Trabajo 1 completo: cambio de foco con escalera.</li>
+        <li>Indicador de trabajo sobre la casa.</li>
+      </ul></div>
+    <div class="tarjeta amarilla"><h4>Versión completa</h4>
+      <ul style="margin:1mm 0 0; font-size:9.8pt">
+        <li>Trabajos 2 a 5 con procedimientos de seguridad.</li>
+        <li>Cinturón de herramientas y tienda.</li>
+        <li>Vidas, modo práctica, monedas y watts.</li>
+        <li>Certificaciones con examen.</li>
+        <li>Guardado de progreso.</li>
+        <li>Menús, sonido y tutorial inicial.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section class="evitar">
+  <h2><span class="num">16</span>Riesgos y cómo atenderlos</h2>
+  <table>
+    <tr><th style="width:30%">Riesgo</th><th>Cómo se atiende</th></tr>
+    <tr><td>Contenido técnico incorrecto</td><td>Revisión de cada procedimiento por un docente o especialista y referencia a la normativa vigente.</td></tr>
+    <tr><td>Modelos 3D muy pesados</td><td>Reducir polígonos con remesh, limitar el tamaño de texturas y usar colisiones simples en edificios.</td></tr>
+    <tr><td>Escala inconsistente entre modelos</td><td>Definir desde el inicio que 1 unidad = 1 metro y ajustar cada modelo a su tamaño real.</td></tr>
+    <tr><td>Modelos sin interior o sin partes separadas</td><td>Generar los interiores y las piezas interactuables por separado, con el mismo estilo visual.</td></tr>
+    <tr><td>Que el juego se sienta como un examen</td><td>Humor en los errores, recompensas, progresión visible y modo práctica sin castigo.</td></tr>
+    <tr><td>Alcance demasiado grande</td><td>Terminar primero el prototipo con un solo trabajo completo y crecer a partir de él.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 17 ============ -->
+<section class="evitar">
+  <h2><span class="num">17</span>Criterios de éxito</h2>
+  <ul>
+    <li>El jugador puede <strong>explicar con sus palabras</strong> por qué se desenergiza y se verifica antes de tocar un circuito.</li>
+    <li>Después de jugar, <strong>elige la herramienta correcta</strong> para cada tarea sin ayuda.</li>
+    <li>Completa un trabajo calificado <strong>sin errores de seguridad</strong> tras practicarlo.</li>
+    <li>Reconoce fase, neutro, retorno y tierra por su color y su función.</li>
+    <li>Quiere <strong>seguir jugando</strong> para desbloquear el siguiente trabajo.</li>
+  </ul>
+  <p class="pie">Ohm Sweet Ohm · Documento de concepto v0.1 · Previo al desarrollo · Título de trabajo sujeto a cambios</p>
+</section>
+
+</body>
+</html>
