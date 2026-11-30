@@ -8,6 +8,17 @@ El jugador es un electricista que empieza su carrera en una pequeña ciudad. Rec
 
 ---
 
+## Capturas
+
+| | |
+|---|---|
+| ![Vista general de la ciudad](Documentos/Evidencias/01_vista_general.webp) | ![Vista superior del mapa](Documentos/Evidencias/02_vista_superior.webp) |
+| Vista general de la ciudad | Vista superior del mapa |
+| ![Camioneta, escalera y NPC en la calle](Documentos/Evidencias/03_calle_camioneta_npc.webp) | ![Vista lateral de la ciudad](Documentos/Evidencias/04_vista_lateral.webp) |
+| Camioneta, escalera y NPC en la calle | Vista lateral de la ciudad |
+| ![Vista frontal de la ciudad](Documentos/Evidencias/05_vista_frontal.webp) | |
+| Vista frontal de la ciudad | |
+
 ## Objetivo
 
 Enseñar a realizar modificaciones eléctricas residenciales básicas —cambiar un foco, un apagador, un contacto o tender cable nuevo— aprendiendo a usar las herramientas necesarias, mediante la práctica en un entorno 3D interactivo y sin riesgos.
